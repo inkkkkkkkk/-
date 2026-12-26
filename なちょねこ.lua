@@ -8,7 +8,97 @@ local ContentProvider=game:GetService("ContentProvider")
 local StarterGui=game:GetService("StarterGui")
 local A=StarterGui
 local RS,TS,LT,SS,CP,CG=game:GetService("RunService"),game:GetService("TweenService"),game:GetService("Lighting"),game:GetService("SoundService"),game:GetService("ContentProvider"),game:GetService("CoreGui")
+local HttpService=game:GetService("HttpService")
+local ConfigPath="Nachoneko_Settings.json"
+local defaultCfg={StartupAnim=true,TimeDisplay=true,FeatureHUD=true,HurtSound=true,UIOpenBlur=true}
+local NekoCfg=table.clone(defaultCfg)
+pcall(function()
+    if isfile and isfile(ConfigPath) then
+        local data=HttpService:JSONDecode(readfile(ConfigPath))
+        for k,v in pairs(data) do if defaultCfg[k]~=nil then NekoCfg[k]=v end end
+    end
+end)
+local function saveCfg()
+    pcall(function()
+        if writefile then writefile(ConfigPath,HttpService:JSONEncode(NekoCfg)) end
+    end)
+end
+_G.NekoConfig=NekoCfg
+_G.SaveNekoConfig=saveCfg
+
+local function getGuiRoot() return (gethui and gethui()) or CG end
+local function removeClock()
+    for _,root in ipairs({CG,gethui and gethui() or nil}) do
+        if root then
+            local c=root:FindFirstChild("NachonekoClock")
+            if c then c:Destroy() end
+        end
+    end
+end
+local function createClockGui()
+    removeClock()
+    local clockGui=Instance.new("ScreenGui")
+    clockGui.Name="NachonekoClock"
+    clockGui.IgnoreGuiInset=true
+    clockGui.ResetOnSpawn=false
+    clockGui.DisplayOrder=999999
+    clockGui.Parent=getGuiRoot()
+    local box=Instance.new("Frame")
+    box.AnchorPoint=Vector2.new(1,0)
+    box.Position=UDim2.new(1,-24,0,16)
+    box.Size=UDim2.fromOffset(320,78)
+    box.BackgroundTransparency=1
+    box.Parent=clockGui
+    local name=Instance.new("TextLabel")
+    name.Size=UDim2.new(1,0,0,38)
+    name.Position=UDim2.fromOffset(0,6)
+    name.BackgroundTransparency=1
+    name.Text="なちょねこ"
+    name.Font=Enum.Font.GothamBold
+    name.TextSize=28
+    name.TextColor3=Color3.fromRGB(255,160,210)
+    name.TextXAlignment=Enum.TextXAlignment.Center
+    name.TextStrokeTransparency=1
+    name.TextStrokeColor3=Color3.fromRGB(0,0,0)
+    name.TextTransparency=1
+    name.Parent=box
+    local time=Instance.new("TextLabel")
+    time.Size=UDim2.new(1,0,0,30)
+    time.Position=UDim2.fromOffset(0,42)
+    time.BackgroundTransparency=1
+    time.Font=Enum.Font.GothamBold
+    time.TextSize=24
+    time.TextColor3=Color3.fromRGB(255,160,210)
+    time.TextXAlignment=Enum.TextXAlignment.Center
+    time.TextStrokeTransparency=1
+    time.TextStrokeColor3=Color3.fromRGB(0,0,0)
+    time.TextTransparency=1
+    time.Parent=box
+    local function upd()
+        local bj=os.date("!*t",os.time()+8*3600)
+        time.Text=string.format("北京时间 %02d:%02d:%02d",bj.hour,bj.min,bj.sec)
+    end
+    upd()
+    local info=TweenInfo.new(1.0,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+    TS:Create(box,info,{Position=UDim2.new(1,-24,0,24)}):Play()
+    TS:Create(name,info,{TextTransparency=0,TextStrokeTransparency=0.25}):Play()
+    task.delay(0.18,function()
+        if clockGui.Parent then
+            TS:Create(time,TweenInfo.new(0.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+                TextTransparency=0,
+                TextStrokeTransparency=0.25
+            }):Play()
+        end
+    end)
+    task.spawn(function()
+        while clockGui.Parent do
+            upd()
+            task.wait(0.5)
+        end
+    end)
+end
 pcall(function() game:GetService("ReplicatedFirst"):RemoveDefaultLoadingScreen() end)
+if NekoCfg.StartupAnim then
 local old=CG:FindFirstChild("NekoStart"); if old then old:Destroy() end
 local oldB=LT:FindFirstChild("NekoStartBlur"); if oldB then oldB:Destroy() end
 local IMG,NAME="rbxassetid://94424705173576","なちょねこ"
@@ -110,68 +200,8 @@ local function finish(sk)
     T(blur,.55,{Size=0}); T(root,.5,{GroupTransparency=1},Enum.EasingStyle.Quint)
     task.delay(.6,function() blur:Destroy() gui:Destroy() end)
 task.delay(.25,function()
-    local oldC=CG:FindFirstChild("NachonekoClock")
-    if oldC then oldC:Destroy() end
-    local clockGui=Instance.new("ScreenGui")
-    clockGui.Name="NachonekoClock"
-    clockGui.IgnoreGuiInset=true
-    clockGui.ResetOnSpawn=false
-    clockGui.DisplayOrder=999999
-    clockGui.Parent=(gethui and gethui()) or CG
-    local box=Instance.new("Frame")
-    box.AnchorPoint=Vector2.new(1,0)
-    box.Position=UDim2.new(1,-24,0,16)
-    box.Size=UDim2.fromOffset(320,78)
-    box.BackgroundTransparency=1
-    box.Parent=clockGui
-    local name=Instance.new("TextLabel")
-    name.Size=UDim2.new(1,0,0,38)
-    name.Position=UDim2.fromOffset(0,6)
-    name.BackgroundTransparency=1
-    name.Text="なちょねこ"
-    name.Font=Enum.Font.GothamBold
-    name.TextSize=28
-    name.TextColor3=Color3.fromRGB(255,160,210)
-    name.TextXAlignment=Enum.TextXAlignment.Center
-    name.TextStrokeTransparency=1
-    name.TextStrokeColor3=Color3.fromRGB(0,0,0)
-    name.TextTransparency=1
-    name.Parent=box
-    local time=Instance.new("TextLabel")
-    time.Size=UDim2.new(1,0,0,30)
-    time.Position=UDim2.fromOffset(0,42)
-    time.BackgroundTransparency=1
-    time.Font=Enum.Font.GothamBold
-    time.TextSize=24
-    time.TextColor3=Color3.fromRGB(255,160,210)
-    time.TextXAlignment=Enum.TextXAlignment.Center
-    time.TextStrokeTransparency=1
-    time.TextStrokeColor3=Color3.fromRGB(0,0,0)
-    time.TextTransparency=1
-    time.Parent=box
-    local function upd()
-        local bj=os.date("!*t",os.time()+8*3600)
-        time.Text=string.format("北京时间 %02d:%02d:%02d",bj.hour,bj.min,bj.sec)
-    end
-    upd()
-    local info=TweenInfo.new(1.0,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
-    TS:Create(box,info,{Position=UDim2.new(1,-24,0,24)}):Play()
-    TS:Create(name,info,{TextTransparency=0,TextStrokeTransparency=0.25}):Play()
-    task.delay(0.18,function()
-        if clockGui.Parent then
-            TS:Create(time,TweenInfo.new(0.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
-                TextTransparency=0,
-                TextStrokeTransparency=0.25
-            }):Play()
-        end
-    end)
-    task.spawn(function()
-        while clockGui.Parent do
-            upd()
-            task.wait(0.5)
-       end
-     end)
-   end)
+    if NekoCfg.TimeDisplay then createClockGui() end
+end)
 end
 sb.MouseEnter:Connect(function() if not finished then T(scs,.14,{Scale=1.06},Enum.EasingStyle.Back) end end)
 sb.MouseLeave:Connect(function() if not finished then T(scs,.14,{Scale=1},Enum.EasingStyle.Quad) end end)
@@ -205,6 +235,11 @@ end)
 _G.NachonekoFinishStartup=function() finish(true) end
 updateStartupProgress=function(v,txt) if not finished then pushLog(tonumber(v) or 0,txt or "正在加载...") end end
 finishStartup=function() finish(false) end
+else
+    local old2=CG:FindFirstChild("NekoStart"); if old2 then old2:Destroy() end
+    local oldB2=LT:FindFirstChild("NekoStartBlur"); if oldB2 then oldB2:Destroy() end
+    if NekoCfg.TimeDisplay then createClockGui() end
+end
 
 local ok,err=xpcall(function()
 local function gradient(text,startColor,endColor)
@@ -381,7 +416,12 @@ uiBlur.Name="Nachoneko_UIOpenBlur"
 uiBlur.Size=0
 uiBlur.Parent=Lighting
 local function setUIOpenBlur(open)
-    TweenService:Create(uiBlur,TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=open and 14 or 0}):Play()
+    local allow=NekoCfg.UIOpenBlur
+    TweenService:Create(uiBlur,TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=(allow and open) and 14 or 0}):Play()
+end
+_G.RefreshUIOpenBlur=function()
+    local main=Window and Window.UIElements and Window.UIElements.Main
+    setUIOpenBlur(main and main.Visible or false)
 end
 if Window.Open then
     local _open=Window.Open
@@ -477,11 +517,14 @@ do
     layout.SortOrder=Enum.SortOrder.LayoutOrder
     local active,pills={},{}
     local function playSfx(s) pcall(function() s.TimePosition=0 s:Play() end) end
-    local function refresh()
-        local has=false
+local function refresh()
+    local has=false
+    if NekoCfg.FeatureHUD then
         for _,v in pairs(active) do if v then has=true break end end
-        hud.Visible=has
     end
+    hud.Visible=has
+end
+_G.NekoRefreshHUD=refresh
     _G.NekoSetFeature=function(name,on)
         if on then
             if active[name] then return end
@@ -539,7 +582,7 @@ local function hookFeatureContainer(obj)
     local rawToggle=obj.Toggle
     if rawToggle then
         obj.Toggle=function(self,opts)
-            if type(opts)=="table" then
+if type(opts)=="table" and not opts._NoHud then
                 local rawCb=opts.Callback
                 local title=tostring(opts.Title or "功能"):gsub("<[^>]+>","")
                 opts.Callback=function(v)
@@ -1162,6 +1205,117 @@ M:Button({Title="后门执行器1",Callback=function() loadstring(game:HttpGet("
 M:Button({Title="后门执行器2",Callback=function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-Starlight-Scanner-213808"))() end})
 M:Button({Title="UnethicalNetworks f3x gui v9",Callback=function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-UnethicalNetworks-f3x-gui-v9-124640"))() end})
 M:Button({Title="UnethicalNetworks f3x gui v6 v7 v8",Callback=function() loadstring(game:HttpGet("https://rawscripts.net/raw/Universal-Script-UnethicalNetworks-f3x-gui-v6v7v8-121690"))() end})
+
+local SetTab=D:Tab({Title="设置",Icon="settings"})
+
+SetTab:Button({
+    Title="打开作者控制菜单",
+    Callback=function()
+        pcall(function()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/Theinkremains/refs/heads/main/%E4%BD%9C%E8%80%85%E6%A3%80%E6%B5%8B.lua"))()
+        end)
+    end
+})
+
+SetTab:Button({
+    Title="打开控制台",
+    Callback=function()
+        local ok=pcall(function()
+            StarterGui:SetCore("DevConsoleVisible",true)
+        end)
+        if not ok then
+            pcall(function() keypress(Enum.KeyCode.F9) end)
+        end
+    end
+})
+
+SetTab:Toggle({
+    Title="启动动画",
+    Value=NekoCfg.StartupAnim,
+    _NoHud=true,
+    Callback=function(v)
+        NekoCfg.StartupAnim=v
+        saveCfg()
+    end
+})
+
+SetTab:Toggle({
+    Title="时间显示",
+    Value=NekoCfg.TimeDisplay,
+    _NoHud=true,
+    Callback=function(v)
+        NekoCfg.TimeDisplay=v
+        saveCfg()
+        if v then
+            if not (CG:FindFirstChild("NachonekoClock") or (gethui and gethui():FindFirstChild("NachonekoClock"))) then
+                createClockGui()
+            end
+        else
+            removeClock()
+        end
+    end
+})
+
+SetTab:Toggle({
+    Title="功能显示",
+    Value=NekoCfg.FeatureHUD,
+    _NoHud=true,
+    Callback=function(v)
+        NekoCfg.FeatureHUD=v
+        saveCfg()
+        if _G.NekoRefreshHUD then _G.NekoRefreshHUD() end
+    end
+})
+
+SetTab:Toggle({
+    Title="受伤音效",
+    Value=NekoCfg.HurtSound,
+    _NoHud=true,
+    Callback=function(v)
+        NekoCfg.HurtSound=v
+        saveCfg()
+        if not v and _G.NekoHurtSnd then _G.NekoHurtSnd:Stop() end
+    end
+})
+
+SetTab:Toggle({
+    Title="主UI模糊",
+    Value=NekoCfg.UIOpenBlur,
+    _NoHud=true,
+    Callback=function(v)
+        NekoCfg.UIOpenBlur=v
+        saveCfg()
+        if _G.RefreshUIOpenBlur then _G.RefreshUIOpenBlur() end
+    end
+})
+
+local hurtSnd=Instance.new("Sound")
+hurtSnd.SoundId="rbxassetid://78437067867800"
+hurtSnd.Volume=0.5
+hurtSnd.Looped=false
+hurtSnd.Parent=SoundService
+_G.NekoHurtSnd=hurtSnd
+
+local function bindHurt(hum)
+    if not hum or hum:GetAttribute("NekoHurtBound") then return end
+    hum:SetAttribute("NekoHurtBound",true)
+    local last=hum.Health
+    hum.HealthChanged:Connect(function(hp)
+if hp<last and NekoCfg.HurtSound and not hurtSnd.IsPlaying then
+    hurtSnd.TimePosition=0
+    hurtSnd:Play()
+end
+        last=hp
+    end)
+end
+
+local function onHurtChar(c)
+    local h=c:WaitForChild("Humanoid",5)
+    if h then bindHurt(h) end
+end
+
+if LocalPlayer.Character then onHurtChar(LocalPlayer.Character) end
+LocalPlayer.CharacterAdded:Connect(onHurtChar)
 
 task.spawn(function()
     pcall(function()
