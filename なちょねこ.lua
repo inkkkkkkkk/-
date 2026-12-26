@@ -7,125 +7,141 @@ local SoundService=game:GetService("SoundService")
 local ContentProvider=game:GetService("ContentProvider")
 local StarterGui=game:GetService("StarterGui")
 local A=StarterGui
-local finishStartup,updateStartupProgress
-
-do
-    local startupGui,startupProgress,startupFinished,startupBlur
-    local function createStartupAnimation()
-        pcall(function()
-            local TweenService=TweenService
-            local old=CoreGui:FindFirstChild("なちょねこ_HUB_StartupAnimation")
-            if old then old:Destroy() end
-            local oldBlur=Lighting:FindFirstChild("NyaStartupBlur")
-            if oldBlur then oldBlur:Destroy() end
-            local IMAGE_ID="rbxassetid://94424705173576"
-            local DISPLAY_NAME="なちょねこ"
-            local vp=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
-            local sc=math.clamp(vp.Y/900,.65,1.15)
-            startupBlur=Instance.new("BlurEffect")
-            startupBlur.Name="NyaStartupBlur"
-            startupBlur.Size=0
-            startupBlur.Parent=Lighting
-            startupGui=Instance.new("ScreenGui")
-            startupGui.Name="なちょねこ_HUB_StartupAnimation"
-            startupGui.IgnoreGuiInset=true
-            startupGui.ResetOnSpawn=false
-            startupGui.DisplayOrder=2147483647
-            startupGui.ZIndexBehavior=Enum.ZIndexBehavior.Global
-            startupGui.Parent=(gethui and gethui()) or CoreGui
-            local function N(c,p,t) local i=Instance.new(c) for k,v in pairs(t or {}) do i[k]=v end i.Parent=p return i end
-            local function T(o,d,p,e,dir) local t=TweenService:Create(o,TweenInfo.new(d,e or Enum.EasingStyle.Quad,dir or Enum.EasingDirection.Out),p) t:Play() return t end
-            local function S(id,v,p,d) task.delay(d or 0,function() local s=N("Sound",SoundService,{SoundId="rbxassetid://"..id,Volume=v,PlaybackSpeed=p}) pcall(function() s:Play() end) task.delay(4,function() if s then s:Destroy() end end) end) end
-            local root=N("CanvasGroup",startupGui,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,GroupTransparency=0})
-            local bg=N("Frame",root,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(255,246,251),BackgroundTransparency=.52,BorderSizePixel=0})
-            N("UIGradient",bg,{Rotation=35,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,220,238)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,255,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,230,244))}),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.55),NumberSequenceKeypoint.new(.5,.35),NumberSequenceKeypoint.new(1,.55)})})
-            local function makeCircle(parent,sz,pos,c,tr,z) local f=N("Frame",parent,{Size=UDim2.fromOffset(sz,sz),Position=pos,AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=c,BackgroundTransparency=tr,BorderSizePixel=0,ZIndex=z or 1}) N("UICorner",f,{CornerRadius=UDim.new(1,0)}) return f end
-            local b1=makeCircle(root,460*sc,UDim2.fromScale(.34,.42),Color3.fromRGB(255,205,230),1,1)
-            local b2=makeCircle(root,400*sc,UDim2.fromScale(.66,.56),Color3.fromRGB(205,235,255),1,1)
-            local catGroup=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.72),Size=UDim2.fromOffset(440,410),BackgroundTransparency=1,ZIndex=5})
-            local catScale=N("UIScale",catGroup,{Scale=sc*.78})
-            local catInner=N("Frame",catGroup,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
-            local breathScale=N("UIScale",catInner,{Scale=1})
-            local img=N("ImageLabel",catInner,{Size=UDim2.fromScale(.95,.95),Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),BackgroundTransparency=1,Image=IMAGE_ID,ScaleType=Enum.ScaleType.Fit,ImageTransparency=1,ZIndex=3})
-            N("UICorner",img,{CornerRadius=UDim.new(.14,0)})
-            N("UIGradient",img,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.1,.35),NumberSequenceKeypoint.new(.18,0),NumberSequenceKeypoint.new(.82,0),NumberSequenceKeypoint.new(.9,.35),NumberSequenceKeypoint.new(1,1)})})
-            local titleGroup=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.86),Size=UDim2.fromOffset(250,54),BackgroundTransparency=1,ZIndex=6})
-            N("UIScale",titleGroup,{Scale=sc})
-            local titleShadow=N("TextLabel",titleGroup,{Size=UDim2.fromScale(1,1),Position=UDim2.fromOffset(0,3),BackgroundTransparency=1,Text=DISPLAY_NAME,Font=Enum.Font.GothamBold,TextScaled=true,TextColor3=Color3.fromRGB(170,110,145),TextTransparency=1,ZIndex=1})
-            local titleText=N("TextLabel",titleGroup,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=DISPLAY_NAME,Font=Enum.Font.GothamBold,TextScaled=true,TextColor3=Color3.new(1,1,1),TextTransparency=1,ZIndex=2})
-            N("UIGradient",titleText,{Rotation=15,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,130,185)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,175,215)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,235,246))})})
-            N("UIStroke",titleText,{Color=Color3.new(1,1,1),Thickness=2.2,Transparency=.1})
-            local progGroup=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.925),Size=UDim2.fromOffset(190,5),BackgroundTransparency=1,ZIndex=7})
-            N("UIScale",progGroup,{Scale=sc})
-            local barTrack=N("Frame",progGroup,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(255,230,242),BackgroundTransparency=.35,BorderSizePixel=0})
-            N("UICorner",barTrack,{CornerRadius=UDim.new(1,0)})
-            local barFill=N("Frame",barTrack,{Size=UDim2.fromScale(0,1),BackgroundColor3=Color3.fromRGB(255,150,200),BorderSizePixel=0})
-            N("UICorner",barFill,{CornerRadius=UDim.new(1,0)})
-            N("UIGradient",barFill,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,130,185)),ColorSequenceKeypoint.new(.55,Color3.fromRGB(255,190,220)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,255,255))})})
-            local floaters={}
-            for i=1,10 do local sz=math.random(5,11) local f=makeCircle(root,sz,UDim2.fromScale(.18+math.random()*.64,.24+math.random()*.45),(i%2==0) and Color3.fromRGB(255,180,215) or Color3.fromRGB(190,230,255),1,8) floaters[i]={f=f,x=f.Position.X.Scale,y=f.Position.Y.Scale,p=math.random()*6.28,sp=.6+math.random()} end
-            local skipBtn=N("TextButton",root,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,20),Size=UDim2.fromOffset(92,34),BackgroundColor3=Color3.fromRGB(255,225,240),BackgroundTransparency=.2,BorderSizePixel=0,Text="跳过",TextColor3=Color3.fromRGB(130,70,105),TextSize=15,Font=Enum.Font.GothamBold,ZIndex=12})
-            N("UICorner",skipBtn,{CornerRadius=UDim.new(0,8)})
-            N("UIStroke",skipBtn,{Color=Color3.new(1,1,1),Thickness=1.2,Transparency=.55})
-            skipBtn.MouseButton1Click:Connect(function() if finishStartup then pcall(finishStartup) end end)
-            task.spawn(function() pcall(function() ContentProvider:PreloadAsync({img}) end) end)
-            T(startupBlur,.8,{Size=20})
-            T(b1,.9,{BackgroundTransparency=.58})
-            T(b2,1,{BackgroundTransparency=.64})
-            S(6042053626,.45,1.06,.12)
-            S(6895079853,.22,.95,.08)
-            task.wait(.12)
-            T(img,.4,{ImageTransparency=0},Enum.EasingStyle.Sine)
-            T(catGroup,.85,{Position=UDim2.fromScale(.5,.54),Rotation=0},Enum.EasingStyle.Back)
-            T(catScale,.85,{Scale=sc},Enum.EasingStyle.Back)
-            task.wait(.45)
-            S(5237051045,.4,1.05,0)
-            T(titleGroup,.55,{Position=UDim2.fromScale(.5,.84)},Enum.EasingStyle.Back)
-            T(titleText,.45,{TextTransparency=0})
-            T(titleShadow,.45,{TextTransparency=.72})
-            for _,v in ipairs(floaters) do task.delay(math.random()*.4,function() T(v.f,.45,{BackgroundTransparency=.28}) end) end
-            local conn,t0
-            t0=tick()
-            conn=RunService.RenderStepped:Connect(function()
-                if not startupGui or not startupGui.Parent or startupFinished then if conn then conn:Disconnect() end return end
-                local t=tick()-t0
-                breathScale.Scale=1+math.sin(t*2.6)*.016
-                catInner.Rotation=math.sin(t*1.8)*.5
-                catInner.Position=UDim2.fromOffset(0,math.sin(t*2.1)*2.5)
-                titleGroup.Rotation=math.sin(t*1.4+.8)*.35
-                b1.Position=UDim2.fromScale(.34+math.sin(t*.7)*.015,.42)
-                b2.Position=UDim2.fromScale(.66+math.cos(t*.6)*.015,.56)
-                for _,v in ipairs(floaters) do v.f.Position=UDim2.fromScale(v.x+math.sin(t*v.sp+v.p)*.012,v.y+math.cos(t*v.sp*.8+v.p)*.015) end
-            end)
-            updateStartupProgress=function(value)
-                if startupFinished or not startupGui or not startupGui.Parent then return end
-                startupProgress=math.clamp(tonumber(value) or 0,0,100)
-                TweenService:Create(barFill,TweenInfo.new(.35,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=UDim2.fromScale(startupProgress/100,1)}):Play()
-                if startupProgress>=100 then task.delay(.45,function() if finishStartup then pcall(finishStartup) end end) end
-            end
-            finishStartup=function()
-                if startupFinished then return end
-                startupFinished=true
-                if conn then pcall(function() conn:Disconnect() end) end
-                if not startupGui or not startupGui.Parent then if startupBlur then startupBlur:Destroy() end return end
-                TweenService:Create(barFill,TweenInfo.new(.3,Enum.EasingStyle.Quint),{Size=UDim2.fromScale(1,1)}):Play()
-                S(9114659988,.32,.98,0)
-                T(catGroup,.55,{Position=UDim2.fromScale(.5,.58)},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-            T(catScale,.55,{Scale=sc*.92},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
-            T(titleText,.4,{TextTransparency=1})
-            T(titleShadow,.4,{TextTransparency=1})
-            T(barTrack,.35,{BackgroundTransparency=1})
-            T(barFill,.35,{BackgroundTransparency=1})
-            T(startupBlur,.65,{Size=0})
-            T(root,.65,{GroupTransparency=1},Enum.EasingStyle.Quint)
-            task.delay(.72,function() if startupBlur then startupBlur:Destroy() end if startupGui then startupGui:Destroy() end end)
-        end
-        task.delay(8,function() if not startupFinished and finishStartup then pcall(finishStartup) end end)
-        updateStartupProgress(15)
-    end)
+local RS,TS,LT,SS,CP,CG=game:GetService("RunService"),game:GetService("TweenService"),game:GetService("Lighting"),game:GetService("SoundService"),game:GetService("ContentProvider"),game:GetService("CoreGui")
+pcall(function() game:GetService("ReplicatedFirst"):RemoveDefaultLoadingScreen() end)
+local old=CG:FindFirstChild("NekoStart"); if old then old:Destroy() end
+local oldB=LT:FindFirstChild("NekoStartBlur"); if oldB then oldB:Destroy() end
+local IMG,NAME="rbxassetid://94424705173576","なちょねこ"
+local vp=workspace.CurrentCamera and workspace.CurrentCamera.ViewportSize or Vector2.new(1280,720)
+local sc=math.clamp(vp.Y/900,.65,1.15)*.78
+local blur=Instance.new("BlurEffect",LT); blur.Name="NekoStartBlur"; blur.Size=0
+local gui=Instance.new("ScreenGui",(gethui and gethui()) or CG)
+gui.Name="NekoStart"; gui.IgnoreGuiInset=true; gui.ResetOnSpawn=false; gui.DisplayOrder=2147483647; gui.ZIndexBehavior=Enum.ZIndexBehavior.Global
+local function N(c,p,t) local i=Instance.new(c) for k,v in pairs(t or {}) do i[k]=v end i.Parent=p return i end
+local function T(o,d,p,e) local t=TS:Create(o,TweenInfo.new(d,e or Enum.EasingStyle.Quad),p) t:Play() return t end
+local function S(id,v,p,d) task.delay(d or 0,function() local s=N("Sound",SS,{SoundId="rbxassetid://"..id,Volume=v,PlaybackSpeed=p}) pcall(function() s:Play() end) task.delay(4,function() s:Destroy() end) end) end
+local function C(p,sz,pos,c,tr,z) local f=N("Frame",p,{Size=UDim2.fromOffset(sz,sz),Position=pos,AnchorPoint=Vector2.new(.5,.5),BackgroundColor3=c,BackgroundTransparency=tr,BorderSizePixel=0,ZIndex=z or 1}) N("UICorner",f,{CornerRadius=UDim.new(1,0)}) return f end
+local root=N("CanvasGroup",gui,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,GroupTransparency=0})
+local bg=N("Frame",root,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(255,248,252),BackgroundTransparency=.62,BorderSizePixel=0})
+N("UIGradient",bg,{Rotation=35,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,225,240)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,255,255)),ColorSequenceKeypoint.new(1,Color3.fromRGB(220,240,255))}),Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,.45),NumberSequenceKeypoint.new(.5,.22),NumberSequenceKeypoint.new(1,.45)})})
+local b1=C(root,440*sc,UDim2.fromScale(.36,.41),Color3.fromRGB(255,205,230),1,1)
+local b2=C(root,380*sc,UDim2.fromScale(.64,.50),Color3.fromRGB(200,232,255),1,1)
+local cg=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.68),Size=UDim2.fromOffset(430,400),BackgroundTransparency=1,ZIndex=5})
+local cs=N("UIScale",cg,{Scale=sc*.8})
+local ci=N("Frame",cg,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1})
+local bs=N("UIScale",ci,{Scale=1})
+for i=1,3 do C(ci,240+i*40,UDim2.fromScale(.5,.48),Color3.new(1,1,1),.42+i*.14,1) end
+local img=N("ImageLabel",ci,{Size=UDim2.fromScale(.92,.92),Position=UDim2.fromScale(.5,.5),AnchorPoint=Vector2.new(.5,.5),BackgroundTransparency=1,Image=IMG,ScaleType=Enum.ScaleType.Fit,ImageTransparency=1,ZIndex=3})
+N("UICorner",img,{CornerRadius=UDim.new(.16,0)})
+N("UIGradient",img,{Rotation=90,Transparency=NumberSequence.new({NumberSequenceKeypoint.new(0,1),NumberSequenceKeypoint.new(.1,.35),NumberSequenceKeypoint.new(.18,0),NumberSequenceKeypoint.new(.82,0),NumberSequenceKeypoint.new(.9,.35),NumberSequenceKeypoint.new(1,1)})})
+local tg=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.73),Size=UDim2.fromOffset(230,48),BackgroundTransparency=1,ZIndex=6})
+N("UIScale",tg,{Scale=sc})
+local ts=N("TextLabel",tg,{Size=UDim2.fromScale(1,1),Position=UDim2.fromOffset(0,3),BackgroundTransparency=1,Text=NAME,Font=Enum.Font.GothamBold,TextScaled=true,TextColor3=Color3.fromRGB(170,110,145),TextTransparency=1,ZIndex=1})
+local tt=N("TextLabel",tg,{Size=UDim2.fromScale(1,1),BackgroundTransparency=1,Text=NAME,Font=Enum.Font.GothamBold,TextScaled=true,TextColor3=Color3.new(1,1,1),TextTransparency=1,ZIndex=2})
+N("UIGradient",tt,{Rotation=15,Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,130,185)),ColorSequenceKeypoint.new(.5,Color3.fromRGB(255,175,215)),ColorSequenceKeypoint.new(1,Color3.fromRGB(255,235,246))})})
+N("UIStroke",tt,{Color=Color3.new(1,1,1),Thickness=2.2,Transparency=.1})
+local pg=N("Frame",root,{AnchorPoint=Vector2.new(.5,.5),Position=UDim2.fromScale(.5,.785),Size=UDim2.fromOffset(180,5),BackgroundTransparency=1,ZIndex=7})
+N("UIScale",pg,{Scale=sc})
+local tr=N("Frame",pg,{Size=UDim2.fromScale(1,1),BackgroundColor3=Color3.fromRGB(255,230,242),BackgroundTransparency=.35,BorderSizePixel=0}); N("UICorner",tr,{CornerRadius=UDim.new(1,0)})
+local fl=N("Frame",tr,{Size=UDim2.fromScale(0,1),BackgroundColor3=Color3.fromRGB(255,150,200),BorderSizePixel=0}); N("UICorner",fl,{CornerRadius=UDim.new(1,0)})
+N("UIGradient",fl,{Color=ColorSequence.new({ColorSequenceKeypoint.new(0,Color3.fromRGB(255,130,185)),ColorSequenceKeypoint.new(.55,Color3.fromRGB(255,190,220)),ColorSequenceKeypoint.new(1,Color3.new(1,1,1))})})
+local fls={}
+for i=1,9 do local f=C(root,math.random(5,10),UDim2.fromScale(.2+math.random()*.6,.26+math.random()*.38),(i%2==0) and Color3.fromRGB(255,180,215) or Color3.fromRGB(190,230,255),1,8) fls[i]={f=f,x=f.Position.X.Scale,y=f.Position.Y.Scale,p=math.random()*6.28,sp=.6+math.random()} end
+local logF=N("Frame",root,{AnchorPoint=Vector2.new(0,0),Position=UDim2.new(0,14,0,58),Size=UDim2.fromOffset(236,106),BackgroundColor3=Color3.fromRGB(28,22,28),BackgroundTransparency=.22,BorderSizePixel=0,ZIndex=14})
+N("UICorner",logF,{CornerRadius=UDim.new(0,10)})
+N("UIStroke",logF,{Color=Color3.fromRGB(255,175,215),Thickness=1.5,Transparency=.3})
+local logT=N("TextLabel",logF,{Size=UDim2.new(1,-20,0,22),Position=UDim2.fromOffset(10,6),BackgroundTransparency=1,Text="なちょねこ // LOADER",Font=Enum.Font.GothamBold,TextSize=12,TextColor3=Color3.fromRGB(255,180,220),TextXAlignment=Enum.TextXAlignment.Left,ZIndex=15})
+local logP=N("TextLabel",logF,{Size=UDim2.fromOffset(50,22),Position=UDim2.new(1,-56,0,6),BackgroundTransparency=1,Text="0%",Font=Enum.Font.GothamBold,TextSize=12,TextColor3=Color3.new(1,1,1),TextXAlignment=Enum.TextXAlignment.Right,ZIndex=15})
+local logB=N("TextLabel",logF,{Size=UDim2.new(1,-20,1,-34),Position=UDim2.fromOffset(10,28),BackgroundTransparency=1,Text="",Font=Enum.Font.Code,TextSize=11,TextColor3=Color3.fromRGB(235,235,240),TextXAlignment=Enum.TextXAlignment.Left,TextYAlignment=Enum.TextYAlignment.Top,RichText=true,ZIndex=15})
+local sb=N("TextButton",root,{AnchorPoint=Vector2.new(1,0),Position=UDim2.new(1,-20,0,20),Size=UDim2.fromOffset(88,32),BackgroundColor3=Color3.fromRGB(255,225,240),BackgroundTransparency=.18,BorderSizePixel=0,Text="跳过",TextColor3=Color3.fromRGB(130,70,105),TextSize=14,Font=Enum.Font.GothamBold,ZIndex=12})
+N("UICorner",sb,{CornerRadius=UDim.new(0,8)})
+local ss=N("UIStroke",sb,{Color=Color3.new(1,1,1),Thickness=1.2,Transparency=.5})
+local scs=N("UIScale",sb,{Scale=1})
+task.spawn(function() pcall(function() CP:PreloadAsync({img}) end) end)
+T(blur,.8,{Size=18}); T(b1,.9,{BackgroundTransparency=.58}); T(b2,1,{BackgroundTransparency=.64})
+S(6042053626,.38,1.06,.12); S(6895079853,.18,.95,.08)
+task.wait(.12)
+T(img,.4,{ImageTransparency=0},Enum.EasingStyle.Sine)
+T(cg,.85,{Position=UDim2.fromScale(.5,.43),Rotation=0},Enum.EasingStyle.Back)
+T(cs,.85,{Scale=sc},Enum.EasingStyle.Back)
+task.wait(.42)
+S(5237051045,.34,1.05,0)
+T(tg,.55,{Position=UDim2.fromScale(.5,.69)},Enum.EasingStyle.Back)
+T(tt,.45,{TextTransparency=0}); T(ts,.45,{TextTransparency=.72})
+for _,v in ipairs(fls) do task.delay(math.random()*.4,function() T(v.f,.45,{BackgroundTransparency=.28}) end) end
+local finished=false
+local conn,t0=tick(),0
+conn=RS.RenderStepped:Connect(function()
+    if not gui or not gui.Parent or finished then if conn then conn:Disconnect() end return end
+    local t=tick()-t0
+    bs.Scale=1+math.sin(t*2.6)*.016
+    ci.Rotation=math.sin(t*1.8)*.5
+    ci.Position=UDim2.fromOffset(0,math.sin(t*2.1)*2.4)
+    tg.Rotation=math.sin(t*1.4+.8)*.32
+    b1.Position=UDim2.fromScale(.36+math.sin(t*.7)*.015,.41)
+    b2.Position=UDim2.fromScale(.64+math.cos(t*.6)*.015,.5)
+    for _,v in ipairs(fls) do v.f.Position=UDim2.fromScale(v.x+math.sin(t*v.sp+v.p)*.012,v.y+math.cos(t*v.sp*.8+v.p)*.015) end
+end)
+local logLines={}
+local function pushLog(pct,txt)
+    if finished then return end
+    pcall(function() logP.Text=math.clamp(pct,0,100).."%" end)
+    table.insert(logLines,"<font color='#FFB4DA'>[+]</font> "..txt)
+    if #logLines>4 then table.remove(logLines,1) end
+    pcall(function() logB.Text=table.concat(logLines,"\n") end)
+    T(fl,.28,{Size=UDim2.fromScale(math.clamp(pct,0,100)/100,1)},Enum.EasingStyle.Quad)
 end
-createStartupAnimation()
+local function finish(sk)
+    if finished then return end
+    finished=true
+    if conn then pcall(function() conn:Disconnect() end) end
+    S(9114659988,sk and .26 or .3,sk and .96 or .98,0)
+    T(fl,.25,{Size=UDim2.fromScale(1,1)},Enum.EasingStyle.Quint)
+    T(cg,.42,{Position=UDim2.fromScale(.5,.45)},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+    T(cs,.42,{Scale=sc*(sk and .9 or .94)},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+    T(tg,.32,{Position=UDim2.fromScale(.5,.71)},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+    T(tt,.28,{TextTransparency=1}); T(ts,.28,{TextTransparency=1})
+    T(tr,.25,{BackgroundTransparency=1}); T(fl,.25,{BackgroundTransparency=1})
+    T(b1,.45,{BackgroundTransparency=1}); T(b2,.45,{BackgroundTransparency=1})
+    T(logF,.25,{BackgroundTransparency=1})
+    T(logT,.25,{TextTransparency=1}); T(logP,.25,{TextTransparency=1}); T(logB,.25,{TextTransparency=1})
+    for _,v in ipairs(fls) do T(v.f,.3,{BackgroundTransparency=1}) end
+    T(sb,.2,{BackgroundTransparency=1,TextTransparency=1}); T(ss,.2,{Transparency=1})
+    T(blur,.55,{Size=0}); T(root,.5,{GroupTransparency=1},Enum.EasingStyle.Quint)
+    task.delay(.6,function() blur:Destroy() gui:Destroy() end)
 end
+sb.MouseEnter:Connect(function() if not finished then T(scs,.14,{Scale=1.06},Enum.EasingStyle.Back) end end)
+sb.MouseLeave:Connect(function() if not finished then T(scs,.14,{Scale=1},Enum.EasingStyle.Quad) end end)
+sb.MouseButton1Click:Connect(function()
+    if finished then return end
+    S(5237051045,.28,1.22,0)
+    pushLog(100,"已跳过，正在进入...")
+    T(scs,.08,{Scale=.92},Enum.EasingStyle.Quad,Enum.EasingDirection.In)
+    task.wait(.07)
+    T(scs,.12,{Scale=1.04},Enum.EasingStyle.Back,Enum.EasingDirection.Out)
+    task.wait(.06)
+    finish(true)
+end)
+task.spawn(function()
+    local steps={
+        {18,"初始化运行环境..."},
+        {38,"加载核心模块..."},
+        {58,"挂载脚本主题..."},
+        {78,"注入脚本功能..."},
+        {92,"预加载资源图像..."},
+        {100,"加载完成，进入主界面"}
+    }
+    for i,s in ipairs(steps) do
+        if finished then break end
+        pushLog(s[1],s[2])
+        if i==1 then task.wait(.15) T(fl,.4,{Size=UDim2.fromScale(.18,1)}) end
+        task.wait(i==#steps and .55 or .36)
+    end
+    if not finished then finish(false) end
+end)
+_G.NachonekoFinishStartup=function() finish(true) end
+updateStartupProgress=function(v,txt) if not finished then pushLog(tonumber(v) or 0,txt or "正在加载...") end end
+finishStartup=function() finish(false) end
 
 local ok,err=xpcall(function()
 local function gradient(text,startColor,endColor)
