@@ -232,7 +232,7 @@ Window=WindUI:CreateWindow({
     Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
     Author=gradient("@Rebzyyx 司空",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
     Icon="rbxassetid://94424705173576",
-    IconThemed=true,
+    IconThemed=false,
     Folder="Nachoneko",
     NewElements=true,
     Transparent=true,
@@ -291,7 +291,7 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1,c1:Lerp(c3,(math.sin(offset*math.pi*2+math.pi)+1)/2)),
         })
         pcall(function()
-            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq})
+            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1.4,Color=seq,IconThemed=false})
         end)
     end
 end)
@@ -330,6 +330,25 @@ task.delay(.2,function()
 end)
 task.spawn(function()
     task.wait(.45)
+    pcall(function()
+    local function bigIcon(parent)
+        if not parent then return end
+        for _,obj in ipairs(parent:GetDescendants()) do
+            if obj:IsA("ImageLabel") and obj.Image=="rbxassetid://94424705173576" then
+                if not obj:FindFirstChild("IconScale") then
+                    local s=Instance.new("UIScale")
+                    s.Name="IconScale"
+                    s.Scale=1.45
+                    s.Parent=obj
+                end
+            end
+        end
+    end
+    if Window.UIElements and Window.UIElements.Main then
+        Window.UIElements.Main.ClipsDescendants=false
+        bigIcon(Window.UIElements.Main)
+    end
+end)
     if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
     pcall(StartFontEnforcer)
 end)
