@@ -291,7 +291,7 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1,c1:Lerp(c3,(math.sin(offset*math.pi*2+math.pi)+1)/2)),
         })
         pcall(function()
-            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1.4,Color=seq,IconThemed=false})
+            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq,IconThemed=false})
         end)
     end
 end)
@@ -329,26 +329,37 @@ task.delay(.2,function()
     end
 end)
 task.spawn(function()
-    task.wait(.45)
-    pcall(function()
-    local function bigIcon(parent)
-        if not parent then return end
-        for _,obj in ipairs(parent:GetDescendants()) do
-            if obj:IsA("ImageLabel") and obj.Image=="rbxassetid://94424705173576" then
-                if not obj:FindFirstChild("IconScale") then
-                    local s=Instance.new("UIScale")
-                    s.Name="IconScale"
-                    s.Scale=1.45
-                    s.Parent=obj
+    task.wait(.5)
+    local main=Window.UIElements and Window.UIElements.Main
+    local function enlarge(img,scale)
+        if not img or img:FindFirstChild("OnlyIconScale") then return end
+        img.ClipsDescendants=false
+        if img.Parent then img.Parent.ClipsDescendants=false end
+        local s=Instance.new("UIScale")
+        s.Name="OnlyIconScale"
+        s.Scale=scale
+        s.Parent=img
+    end
+
+    local containers={CoreGui}
+    if gethui then table.insert(containers,gethui()) end
+
+    for _,c in ipairs(containers) do
+        for _,obj in ipairs(c:GetDescendants()) do
+         if (obj:IsA("ImageLabel") or obj:IsA("ImageButton")) and tostring(obj.Image):find("94424705173576") then
+                obj.ImageColor3=Color3.new(1,1,1)
+                if main and obj:IsDescendantOf(main) then
+                    local relY=obj.AbsolutePosition.Y-main.AbsolutePosition.Y
+                    local relX=obj.AbsolutePosition.X-main.AbsolutePosition.X
+                    if relY<80 and relX<180 then
+                        enlarge(obj,1.45)
+                    end
+                else
+                    enlarge(obj,1.35)
                 end
             end
         end
     end
-    if Window.UIElements and Window.UIElements.Main then
-        Window.UIElements.Main.ClipsDescendants=false
-        bigIcon(Window.UIElements.Main)
-    end
-end)
     if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
     pcall(StartFontEnforcer)
 end)
