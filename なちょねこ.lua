@@ -445,12 +445,137 @@ end)
 
 if updateStartupProgress then updateStartupProgress(82) end
 local C=Window
+do
+    local TSV,SS2,CP2=game:GetService("TextService"),SoundService,ContentProvider
+    local oldHud=CoreGui:FindFirstChild("NekoFeatureHUD")
+    if oldHud then oldHud:Destroy() end
+    local hudGui=Instance.new("ScreenGui")
+    hudGui.Name="NekoFeatureHUD"
+    hudGui.IgnoreGuiInset=true
+    hudGui.ResetOnSpawn=false
+    hudGui.DisplayOrder=999998
+    hudGui.Parent=(gethui and gethui()) or CoreGui
+    local sOn=Instance.new("Sound")
+    sOn.SoundId="rbxassetid://82845990304289"
+    sOn.Volume=5
+    sOn.PlaybackSpeed=1.05
+    sOn.Parent=SS2
+    local sOff=Instance.new("Sound")
+    sOff.SoundId="rbxassetid://117110103999401"
+    sOff.Volume=10
+    sOff.PlaybackSpeed=1
+    sOff.Parent=SS2
+    task.spawn(function() pcall(function() CP2:PreloadAsync({sOn,sOff}) end) end)
+    local hud=Instance.new("Frame",hudGui)
+    hud.AnchorPoint=Vector2.new(0,0)
+    hud.Position=UDim2.new(0,16,0,16)
+    hud.Size=UDim2.fromOffset(1,1)
+    hud.BackgroundTransparency=1
+    hud.Visible=false
+    local layout=Instance.new("UIListLayout",hud)
+    layout.Padding=UDim.new(0,6)
+    layout.SortOrder=Enum.SortOrder.LayoutOrder
+    local active,pills={},{}
+    local function playSfx(s) pcall(function() s.TimePosition=0 s:Play() end) end
+    local function refresh()
+        local has=false
+        for _,v in pairs(active) do if v then has=true break end end
+        hud.Visible=has
+    end
+    _G.NekoSetFeature=function(name,on)
+        if on then
+            if active[name] then return end
+            active[name]=true
+            refresh()
+            playSfx(sOn)
+            local sz=TSV:GetTextSize("● "..name,15,Enum.Font.GothamBold,Vector2.new(2000,100))
+            local targetW=math.ceil(sz.X)+28
+            local f=Instance.new("Frame",hud)
+            f.ClipsDescendants=true
+            f.Size=UDim2.fromOffset(0,26)
+            f.BackgroundColor3=Color3.fromRGB(28,22,28)
+            f.BackgroundTransparency=1
+            f.BorderSizePixel=0
+            f.LayoutOrder=#hud:GetChildren()
+            local c=Instance.new("UICorner",f) c.CornerRadius=UDim.new(1,0)
+            local s=Instance.new("UIStroke",f) s.Color=Color3.fromRGB(255,175,215) s.Thickness=1.5 s.Transparency=1
+            local l=Instance.new("TextLabel",f)
+            l.Size=UDim2.fromOffset(targetW,26)
+            l.Position=UDim2.fromOffset(12,0)
+            l.BackgroundTransparency=1
+            l.Text="<font color='#FFB4DA'>●</font> "..name
+            l.RichText=true
+            l.Font=Enum.Font.GothamBold
+            l.TextSize=15
+            l.TextColor3=Color3.fromRGB(245,245,250)
+            l.TextXAlignment=Enum.TextXAlignment.Left
+            l.TextTransparency=1
+            pills[name]=f
+            T(f,.38,{Size=UDim2.fromOffset(targetW,26),BackgroundTransparency=.18},Enum.EasingStyle.Back)
+            T(l,.25,{TextTransparency=0})
+            T(s,.25,{Transparency=.3})
+        else
+            if not active[name] then return end
+            active[name]=nil
+            refresh()
+            playSfx(sOff)
+            local f=pills[name]
+            pills[name]=nil
+            if f and f.Parent then
+                for _,o in ipairs(f:GetDescendants()) do
+                    if o:IsA("TextLabel") then T(o,.18,{TextTransparency=1})
+                    elseif o:IsA("UIStroke") then T(o,.18,{Transparency=1}) end
+                end
+                T(f,.22,{Size=UDim2.fromOffset(0,26),BackgroundTransparency=1})
+                task.delay(.24,function() if f then f:Destroy() end end)
+            end
+        end
+    end
+end
+
+local function hookFeatureContainer(obj)
+    if not obj or obj._NekoHooked then return obj end
+    obj._NekoHooked=true
+    local rawToggle=obj.Toggle
+    if rawToggle then
+        obj.Toggle=function(self,opts)
+            if type(opts)=="table" then
+                local rawCb=opts.Callback
+                local title=tostring(opts.Title or "功能"):gsub("<[^>]+>","")
+                opts.Callback=function(v)
+                    if _G.NekoSetFeature then _G.NekoSetFeature(title,v) end
+                    if rawCb then return rawCb(v) end
+                end
+                if opts.Value==true and _G.NekoSetFeature then _G.NekoSetFeature(title,true) end
+            end
+            return rawToggle(self,opts)
+        end
+    end
+    local rawSection=obj.Section
+    if rawSection then
+        obj.Section=function(self,opts)
+            local sec=rawSection(self,opts)
+            if sec then hookFeatureContainer(sec) end
+            return sec
+        end
+    end
+    local rawTab=obj.Tab
+    if rawTab then
+        obj.Tab=function(self,opts)
+            local tb=rawTab(self,opts)
+            if tb then hookFeatureContainer(tb) end
+            return tb
+        end
+    end
+    return obj
+end
+hookFeatureContainer(C)
 
 local D=setmetatable({},{__index=function(_,k)
     if k=="Tab" then
         return function(_,opts)
             opts.Title=gradient(opts.Title,Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF"))
-            return C:Tab(opts)
+            return hookFeatureContainer(C:Tab(opts))
         end
     end
     return C[k]
