@@ -230,8 +230,8 @@ pcall(function()
 end)
 Window=WindUI:CreateWindow({
     Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
-    Author=gradient("なちょねこ",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
-    Icon="cat",
+    Author=gradient("@Rebzyyx 司空",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
+    Icon="rbxassetid://94424705173576",
     IconThemed=true,
     Folder="Nachoneko",
     NewElements=true,
@@ -253,32 +253,6 @@ pcall(function()
     Window:Tag({Title="なちょねこ",Radius=20,Color=Color3.fromRGB(255,150,200)})
 end)
 
-local FPSTag=Window:Tag({Title="FPS: 0",Color=Color3.fromRGB(255,170,210)})
-local lastUpdate,frameCount=tick(),0
-RunService.RenderStepped:Connect(function()
-    frameCount+=1
-    local now=tick()
-    if now-lastUpdate>=1 then
-        local fps=math.floor(frameCount/(now-lastUpdate))
-        FPSTag:SetTitle("FPS: "..fps)
-        FPSTag:SetColor(fps>=50 and Color3.fromRGB(0,255,0) or fps>=30 and Color3.fromRGB(255,200,0) or Color3.fromRGB(255,0,0))
-        frameCount,lastUpdate=0,now
-    end
-end)
-
-local PingTag=Window:Tag({Title="Ping: 0ms",Color=Color3.fromRGB(255,190,225)})
-task.spawn(function()
-    while true do
-        local s,ping=pcall(function()
-            return math.floor(game:GetService("Stats").Network.ServerStatsItem["Data Ping"]:GetValue())
-        end)
-        if s and ping then
-            PingTag:SetTitle("Ping: "..ping.."ms")
-            PingTag:SetColor(ping<=50 and Color3.fromRGB(0,255,0) or ping<=100 and Color3.fromRGB(255,200,0) or ping<=200 and Color3.fromRGB(255,150,0) or ping<=80 and Color3.fromRGB(255,0,0) or Color3.fromRGB(255,0,0))
-        end
-        task.wait(2)
-    end
-end)
 local FPSTag=Window:Tag({Title="FPS: 0",Color=Color3.fromRGB(255,170,210)})
 local lastUpdate,frameCount=tick(),0
 RunService.RenderStepped:Connect(function()
@@ -317,13 +291,43 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1,c1:Lerp(c3,(math.sin(offset*math.pi*2+math.pi)+1)/2)),
         })
         pcall(function()
-            Window:EditOpenButton({Title="なちょねこ",Icon="cat",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq})
+            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq})
         end)
     end
 end)
 
 pcall(function() Window:SetToggleKey(Enum.KeyCode.F,true) end)
-
+local uiBlur=Instance.new("BlurEffect")
+uiBlur.Name="Nachoneko_UIOpenBlur"
+uiBlur.Size=0
+uiBlur.Parent=Lighting
+local function setUIOpenBlur(open)
+    TweenService:Create(uiBlur,TweenInfo.new(.3,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{Size=open and 14 or 0}):Play()
+end
+if Window.Open then
+    local _open=Window.Open
+    Window.Open=function(...)
+        local r=_open(...)
+        setUIOpenBlur(true)
+        return r
+    end
+end
+if Window.Close then
+    local _close=Window.Close
+    Window.Close=function(...)
+        local r=_close(...)
+        setUIOpenBlur(false)
+        return r
+    end
+end
+pcall(function()
+    Window:OnClose(function() setUIOpenBlur(false) end)
+end)
+task.delay(.2,function()
+    if Window.UIElements and Window.UIElements.Main and Window.UIElements.Main.Visible then
+        setUIOpenBlur(true)
+    end
+end)
 task.spawn(function()
     task.wait(.45)
     if createBorder(Window) then startBorderAnimation(Window) borderInitialized=true end
@@ -333,18 +337,11 @@ end)
 if updateStartupProgress then updateStartupProgress(82) end
 local C=Window
 
-local InfoGroup=C:Section({Title=gradient("信息 & 设置",Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF")),Collapsed=false})
-local GeneralGroup=C:Section({Title=gradient("通用工具",Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF")),Collapsed=false})
-local EspGroup=C:Section({Title=gradient("透视功能",Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF")),Collapsed=false})
-local AimGroup=C:Section({Title=gradient("自瞄 & 传送",Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF")),Collapsed=false})
-local FunGroup=C:Section({Title=gradient("脚本 & 娱乐",Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF")),Collapsed=false})
-local groupMap={["公告"]=InfoGroup,["通用"]=GeneralGroup,["透视"]=EspGroup,["自瞄"]=AimGroup,["传送"]=AimGroup,["音乐播放器"]=FunGroup,["美化"]=FunGroup,["IY指令"]=FunGroup,["FE"]=FunGroup,["漏洞"]=FunGroup}
 local D=setmetatable({},{__index=function(_,k)
     if k=="Tab" then
         return function(_,opts)
-            local g=groupMap[opts.Title] or GeneralGroup
             opts.Title=gradient(opts.Title,Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF"))
-            return g:Tab(opts)
+            return C:Tab(opts)
         end
     end
     return C[k]
