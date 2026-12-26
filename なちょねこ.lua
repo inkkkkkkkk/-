@@ -109,6 +109,69 @@ local function finish(sk)
     T(sb,.2,{BackgroundTransparency=1,TextTransparency=1}); T(ss,.2,{Transparency=1})
     T(blur,.55,{Size=0}); T(root,.5,{GroupTransparency=1},Enum.EasingStyle.Quint)
     task.delay(.6,function() blur:Destroy() gui:Destroy() end)
+task.delay(.25,function()
+    local oldC=CG:FindFirstChild("NachonekoClock")
+    if oldC then oldC:Destroy() end
+    local clockGui=Instance.new("ScreenGui")
+    clockGui.Name="NachonekoClock"
+    clockGui.IgnoreGuiInset=true
+    clockGui.ResetOnSpawn=false
+    clockGui.DisplayOrder=999999
+    clockGui.Parent=(gethui and gethui()) or CG
+    local box=Instance.new("Frame")
+    box.AnchorPoint=Vector2.new(1,0)
+    box.Position=UDim2.new(1,-24,0,16)
+    box.Size=UDim2.fromOffset(320,78)
+    box.BackgroundTransparency=1
+    box.Parent=clockGui
+    local name=Instance.new("TextLabel")
+    name.Size=UDim2.new(1,0,0,38)
+    name.Position=UDim2.fromOffset(0,6)
+    name.BackgroundTransparency=1
+    name.Text="なちょねこ"
+    name.Font=Enum.Font.GothamBold
+    name.TextSize=28
+    name.TextColor3=Color3.fromRGB(255,160,210)
+    name.TextXAlignment=Enum.TextXAlignment.Center
+    name.TextStrokeTransparency=1
+    name.TextStrokeColor3=Color3.fromRGB(0,0,0)
+    name.TextTransparency=1
+    name.Parent=box
+    local time=Instance.new("TextLabel")
+    time.Size=UDim2.new(1,0,0,30)
+    time.Position=UDim2.fromOffset(0,42)
+    time.BackgroundTransparency=1
+    time.Font=Enum.Font.GothamBold
+    time.TextSize=24
+    time.TextColor3=Color3.fromRGB(255,160,210)
+    time.TextXAlignment=Enum.TextXAlignment.Center
+    time.TextStrokeTransparency=1
+    time.TextStrokeColor3=Color3.fromRGB(0,0,0)
+    time.TextTransparency=1
+    time.Parent=box
+    local function upd()
+        local bj=os.date("!*t",os.time()+8*3600)
+        time.Text=string.format("北京时间 %02d:%02d:%02d",bj.hour,bj.min,bj.sec)
+    end
+    upd()
+    local info=TweenInfo.new(1.0,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
+    TS:Create(box,info,{Position=UDim2.new(1,-24,0,24)}):Play()
+    TS:Create(name,info,{TextTransparency=0,TextStrokeTransparency=0.25}):Play()
+    task.delay(0.18,function()
+        if clockGui.Parent then
+            TS:Create(time,TweenInfo.new(0.9,Enum.EasingStyle.Quad,Enum.EasingDirection.Out),{
+                TextTransparency=0,
+                TextStrokeTransparency=0.25
+            }):Play()
+        end
+    end)
+    task.spawn(function()
+        while clockGui.Parent do
+            upd()
+            task.wait(0.5)
+       end
+     end)
+   end)
 end
 sb.MouseEnter:Connect(function() if not finished then T(scs,.14,{Scale=1.06},Enum.EasingStyle.Back) end end)
 sb.MouseLeave:Connect(function() if not finished then T(scs,.14,{Scale=1},Enum.EasingStyle.Quad) end end)
