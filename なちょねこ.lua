@@ -308,8 +308,8 @@ pcall(function()
     })
 end)
 Window=WindUI:CreateWindow({
-    Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
-    Author=gradient("@Rebzyyx 司空",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
+    Title=gradient("なちょねこ",Color3.fromHex("#FF85C0"),Color3.fromHex("#FFFFFF")),
+    Author=gradient("@Rebzyyx 司空",Color3.fromHex("#FFB8DC"),Color3.fromHex("#FFE6F2")),
     Icon="rbxassetid://94424705173576",
     IconThemed=false,
     Folder="Nachoneko",
@@ -370,7 +370,7 @@ task.spawn(function()
             ColorSequenceKeypoint.new(1,c1:Lerp(c3,(math.sin(offset*math.pi*2+math.pi)+1)/2)),
         })
         pcall(function()
-            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq,IconThemed=false})
+            Window:EditOpenButton({Title="なちょねこ",Icon="rbxassetid://94424705173576",CornerRadius=UDim.new(1,0),StrokeThickness=3,Enabled=true,Draggable=true,OnlyMobile=false,Scale=1,Color=seq,IconThemed=false})
         end)
     end
 end)
