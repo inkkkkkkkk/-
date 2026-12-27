@@ -10,7 +10,7 @@ local A=StarterGui
 local RS,TS,LT,SS,CP,CG=game:GetService("RunService"),game:GetService("TweenService"),game:GetService("Lighting"),game:GetService("SoundService"),game:GetService("ContentProvider"),game:GetService("CoreGui")
 local HttpService=game:GetService("HttpService")
 local ConfigPath="Nachoneko_Settings.json"
-local defaultCfg={StartupAnim=true,TimeDisplay=true,FeatureHUD=true,HurtSound=true,UIOpenBlur=true}
+local defaultCfg={StartupAnim=true,TimeDisplay=true,FeatureHUD=true,HurtSound=true,UIOpenBlur=true,TimeZone="北京"}
 local NekoCfg=table.clone(defaultCfg)
 pcall(function()
     if isfile and isfile(ConfigPath) then
@@ -74,10 +74,12 @@ local function createClockGui()
     time.TextStrokeColor3=Color3.fromRGB(0,0,0)
     time.TextTransparency=1
     time.Parent=box
+    local tzmap={["北京"]={8*3600,"北京时间"},["东京"]={9*3600,"东京时间"},["纽约"]={-5*3600,"纽约时间"},["伦敦"]={0,"伦敦时间"}}
     local function upd()
-        local bj=os.date("!*t",os.time()+8*3600)
-        time.Text=string.format("北京时间 %02d:%02d:%02d",bj.hour,bj.min,bj.sec)
-    end
+    local tz=tzmap[NekoCfg.TimeZone] or tzmap["北京"]
+    local t=os.date("!*t",os.time()+tz[1])
+    time.Text=string.format("%s %02d:%02d:%02d",tz[2],t.hour,t.min,t.sec)
+end
     upd()
     local info=TweenInfo.new(1.0,Enum.EasingStyle.Quad,Enum.EasingDirection.Out)
     TS:Create(box,info,{Position=UDim2.new(1,-24,0,24)}):Play()
@@ -1234,7 +1236,7 @@ SetTab:Button({
     Title="打开作者控制菜单",
     Callback=function()
         pcall(function()
-            loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/Theinkremains/refs/heads/main/%E4%BD%9C%E8%80%85%E6%A3%80%E6%B5%8B.lua"))()
+            loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/-/refs/heads/main/%E3%81%AA%E3%81%A1%E3%82%87%E3%81%AD%E3%81%93%E4%BD%9C%E8%80%85%E6%A3%80%E6%B5%8B.lua"))()
         end)
     end
 })
@@ -1304,6 +1306,17 @@ SetTab:Toggle({
         NekoCfg.UIOpenBlur=v
         saveCfg()
         if _G.RefreshUIOpenBlur then _G.RefreshUIOpenBlur() end
+    end
+})
+
+SetTab:Dropdown({
+    Title="时间地区",
+    Values={"北京","东京","纽约","伦敦"},
+    Value=NekoCfg.TimeZone or "北京",
+    Callback=function(v)
+        NekoCfg.TimeZone=v
+        saveCfg()
+        if NekoCfg.TimeDisplay then createClockGui() end
     end
 })
 
