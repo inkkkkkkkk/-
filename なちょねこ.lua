@@ -98,6 +98,7 @@ local function createClockGui()
     end)
 end
 pcall(function() game:GetService("ReplicatedFirst"):RemoveDefaultLoadingScreen() end)
+local function T(o,d,p,e) local t=TS:Create(o,TweenInfo.new(d,e or Enum.EasingStyle.Quad),p) t:Play() return t end
 if NekoCfg.StartupAnim then
 local old=CG:FindFirstChild("NekoStart"); if old then old:Destroy() end
 local oldB=LT:FindFirstChild("NekoStartBlur"); if oldB then oldB:Destroy() end
@@ -576,24 +577,40 @@ _G.NekoRefreshHUD=refresh
     end
 end
 
+local skipHudTitles={
+    ["启动动画"]=true,
+    ["时间显示"]=true,
+    ["功能显示"]=true,
+    ["受伤音效"]=true,
+    ["主UI模糊"]=true
+}
+
 local function hookFeatureContainer(obj)
     if not obj or obj._NekoHooked then return obj end
-    obj._NekoHooked=true
+    pcall(function() obj._NekoHooked=true end)
+
     local rawToggle=obj.Toggle
     if rawToggle then
         obj.Toggle=function(self,opts)
-if type(opts)=="table" and not opts._NoHud then
+            if type(opts)=="table" then
                 local rawCb=opts.Callback
                 local title=tostring(opts.Title or "功能"):gsub("<[^>]+>","")
                 opts.Callback=function(v)
-                    if _G.NekoSetFeature then _G.NekoSetFeature(title,v) end
-                    if rawCb then return rawCb(v) end
+                    if rawCb then
+                        pcall(function() rawCb(v) end)
+                    end
+                    if not skipHudTitles[title] and _G.NekoSetFeature then
+                        pcall(function() _G.NekoSetFeature(title,v) end)
+                    end
                 end
-                if opts.Value==true and _G.NekoSetFeature then _G.NekoSetFeature(title,true) end
+                if opts.Value==true and not skipHudTitles[title] and _G.NekoSetFeature then
+                    pcall(function() _G.NekoSetFeature(title,true) end)
+                end
             end
             return rawToggle(self,opts)
         end
     end
+
     local rawSection=obj.Section
     if rawSection then
         obj.Section=function(self,opts)
@@ -602,23 +619,19 @@ if type(opts)=="table" and not opts._NoHud then
             return sec
         end
     end
-    local rawTab=obj.Tab
-    if rawTab then
-        obj.Tab=function(self,opts)
-            local tb=rawTab(self,opts)
-            if tb then hookFeatureContainer(tb) end
-            return tb
-        end
-    end
+
     return obj
 end
+
 hookFeatureContainer(C)
 
 local D=setmetatable({},{__index=function(_,k)
     if k=="Tab" then
         return function(_,opts)
             opts.Title=gradient(opts.Title,Color3.fromHex("#FF9BCB"),Color3.fromHex("#FFFFFF"))
-            return hookFeatureContainer(C:Tab(opts))
+            local tb=C:Tab(opts)
+            if tb then hookFeatureContainer(tb) end
+            return tb
         end
     end
     return C[k]
@@ -699,13 +712,22 @@ E:Slider({Title="X光透明度",Value={Min=0,Max=100,Default=60},Step=1,Callback
     end
 end})
 
-E:Button({Title="飞行",Callback=function() loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/Theinkremains/refs/heads/main/%E9%A3%9E%E8%A1%8C%E8%84%9A%E6%9C%AC.lua"))() end})
-E:Button({Title="飞车",Callback=function() loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/Theinkremains/refs/heads/main/%E9%A3%9E%E8%BD%A6.lua"))() end})
+E:Button({Title="飞行",Callback=function() loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/-/refs/heads/main/%E3%81%AA%E3%81%A1%E3%82%87%E3%81%AD%E3%81%93%E9%A3%9E%E8%A1%8C.lua"))() end})
+E:Button({Title="飞车",Callback=function() loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/-/refs/heads/main/%E3%81%AA%E3%81%A1%E3%82%87%E3%81%AD%E3%81%93%E9%A3%9E%E8%BD%A6.lua"))() end})
 
 LocalPlayer.CharacterAdded:Connect(function(char)
-    task.wait(.1)
+    task.wait(.15)
     local hum=char:FindFirstChildOfClass("Humanoid")
-    if hum then hum.WalkSpeed=speedEnabled and speedValue or 16 hum.JumpPower=jumpEnabled and jumpValue or 50 end
+    if hum then
+        pcall(function()
+            hum.PlatformStand=false
+            hum.Sit=false
+        end)
+        hum.WalkSpeed=speedEnabled and speedValue or 16
+        hum.JumpPower=jumpEnabled and jumpValue or 50
+    end
+    local anim=char:FindFirstChild("Animate")
+    if anim then pcall(function() anim.Disabled=false end) end
 end)
 
 local noclipEnabled=false
@@ -1232,7 +1254,6 @@ SetTab:Button({
 SetTab:Toggle({
     Title="启动动画",
     Value=NekoCfg.StartupAnim,
-    _NoHud=true,
     Callback=function(v)
         NekoCfg.StartupAnim=v
         saveCfg()
@@ -1242,12 +1263,12 @@ SetTab:Toggle({
 SetTab:Toggle({
     Title="时间显示",
     Value=NekoCfg.TimeDisplay,
-    _NoHud=true,
     Callback=function(v)
         NekoCfg.TimeDisplay=v
         saveCfg()
         if v then
-            if not (CG:FindFirstChild("NachonekoClock") or (gethui and gethui():FindFirstChild("NachonekoClock"))) then
+            local hg=gethui and gethui()
+            if not (CG:FindFirstChild("NachonekoClock") or (hg and hg:FindFirstChild("NachonekoClock"))) then
                 createClockGui()
             end
         else
@@ -1259,7 +1280,6 @@ SetTab:Toggle({
 SetTab:Toggle({
     Title="功能显示",
     Value=NekoCfg.FeatureHUD,
-    _NoHud=true,
     Callback=function(v)
         NekoCfg.FeatureHUD=v
         saveCfg()
@@ -1270,7 +1290,6 @@ SetTab:Toggle({
 SetTab:Toggle({
     Title="受伤音效",
     Value=NekoCfg.HurtSound,
-    _NoHud=true,
     Callback=function(v)
         NekoCfg.HurtSound=v
         saveCfg()
@@ -1281,7 +1300,6 @@ SetTab:Toggle({
 SetTab:Toggle({
     Title="主UI模糊",
     Value=NekoCfg.UIOpenBlur,
-    _NoHud=true,
     Callback=function(v)
         NekoCfg.UIOpenBlur=v
         saveCfg()
@@ -1319,7 +1337,7 @@ LocalPlayer.CharacterAdded:Connect(onHurtChar)
 
 task.spawn(function()
     pcall(function()
-        loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/Theinkremains/refs/heads/main/%E4%BD%9C%E8%80%85%E6%A3%80%E6%B5%8B.lua"))()
+        loadstring(game:HttpGet("https://raw.githubusercontent.com/inkkkkkkkk/-/refs/heads/main/%E3%81%AA%E3%81%A1%E3%82%87%E3%81%AD%E3%81%93%E4%BD%9C%E8%80%85%E6%A3%80%E6%B5%8B.lua"))()
     end)
 end)
 if finishStartup then task.spawn(finishStartup) end
